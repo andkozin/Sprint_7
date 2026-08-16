@@ -38,6 +38,8 @@ allure-results/
 allure-report/
 help_allure.txt
 test_loc.py
+help.txt
+test_mini_allure.py
 
 # --- pytest ---
 .pytest_cache/

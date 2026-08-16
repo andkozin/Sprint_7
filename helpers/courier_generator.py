@@ -1,3 +1,4 @@
+# courier_generator.py
 import requests
 import random
 import string
@@ -25,17 +26,25 @@ def register_new_courier_and_return_login_password():
         "login": login,
         "password": password,
         "firstName": first_name
+         
     }
 
     # отправляем запрос на регистрацию курьера и сохраняем ответ в переменную response
     response = requests.post(urls.COURIER_CREATE, json=payload)
 
-
     # если регистрация прошла успешно (код ответа 201), добавляем в список логин и пароль курьера
+    # добавил ответ словарем
     if response.status_code == 201:
-        login_pass.append(login)
-        login_pass.append(password)
-        login_pass.append(first_name)
+            return {
+                "login": login,
+                "password": password,
+                "first_name": first_name,
+                # Используем понятные имена ключей, которые потом заберет фикстура
+                "registration_status": response.status_code,
+                "registration_body": response.json(),
+               
+            }
 
+    return None
     # возвращаем список
-    return login_pass
+    # return login_pass
