@@ -17,8 +17,8 @@ env/
 helpers/__init__.py
 tests/__init__.py
 pytest.ini
-requirements.txt
-pages/locators.txt
+# requirements.txt
+
 
 # --- IDE (VS Code, PyCharm) ---
 .vscode/
