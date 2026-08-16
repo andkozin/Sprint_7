@@ -35,7 +35,7 @@ coverage.xml
 # --- Allure (результаты и отчёт) ---
  # странно ро заданию внимательно
 allure-results/
-allure-report/
+
 help_allure.txt
 test_loc.py
 help.txt

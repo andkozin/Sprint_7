@@ -1,0 +1,23 @@
+{
+  "order": {
+    "id": 706177,
+    "firstName": "Naruto",
+    "lastName": "Uzumaki",
+    "address": "Kanoha, 142 apt.",
+    "metroStation": "1",
+    "phone": "+7 800 355 35 35",
+    "rentTime": 5,
+    "deliveryDate": "2020-06-06T00:00:00.000Z",
+    "track": 907629,
+    "color": [
+      "BLACK"
+    ],
+    "comment": "Saske, come back to Kanoha",
+    "cancelled": false,
+    "finished": false,
+    "inDelivery": false,
+    "createdAt": "2026-08-16T15:10:08.783Z",
+    "updatedAt": "2026-08-16T15:10:08.783Z",
+    "status": 0
+  }
+}
