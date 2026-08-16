@@ -1,0 +1,5 @@
+pytest==8.3.2
+allure-pytest==2.15.0
+requests==2.32.3
+pytest-cov==4.1.0
+python-dotenv==1.0.1
