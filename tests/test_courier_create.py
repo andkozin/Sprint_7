@@ -42,8 +42,8 @@ class TestCourierApi:
             resp = CourierHelper.create(duplicate_payload)  #  метод в хелпере простая регистрация
             body = resp.json()
 
-        with allure.step(f"Проверяем, что статус ответа входит в список кодов дублирования: {data.COURIER_DUPLICATE_STATUS_CODES}"):
-            assert resp.status_code in data.COURIER_DUPLICATE_STATUS_CODES
+        with allure.step(f"Проверяем, что статус ответа входит в список кодов дублирования: {data.COURIER_DUPLICATE_STATUS_CODE}"):
+            assert resp.status_code == data.COURIER_DUPLICATE_STATUS_CODE
 
         with allure.step(f"Проверяем сообщение об ошибке дублирования логина '{data.COURIER_DUPLICATE_MESSAGE}'"):
             assert body.get("message") == data.COURIER_DUPLICATE_MESSAGE

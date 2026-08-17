@@ -6,10 +6,9 @@ COURIER_CREATE_SUCCESS_STATUS = 201
 COURIER_CREATE_RESPONSE_OK_FIELD = "ok"
 COURIER_CREATE_RESPONSE_OK_VALUE = True
 
-COURIER_DUPLICATE_STATUS_CODES = (400, 409)
+COURIER_DUPLICATE_STATUS_CODE = (409)
 COURIER_DUPLICATE_MESSAGE = "Этот логин уже используется. Попробуйте другой."
 
-# COURIER_MISSING_FIELD_STATUS = (400, 409)
 COURIER_MISSING_LOGIN_MSG = "Недостаточно данных для создания учетной записи"
 COURIER_MISSING_PASSWORD_MSG = "Недостаточно данных для создания учетной записи"
 
