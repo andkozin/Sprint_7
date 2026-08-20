@@ -1,55 +1,73 @@
-# conftest.py
 import pytest
-
+import allure
+import json
 from helpers.data_generator import get_courier_payload
-from helpers.helper_courier import CourierHelper
-from helpers.helper_order import HelperOrder
+from api.courier_client import CourierClient
+from api.order_client import OrderClient
+import data
 
-# для полей
+# только генерирует данные
 @pytest.fixture
-def courier_for_registration_test():
-    payload = get_courier_payload()
+def courier_payload_only():
+    
+    payload = get_courier_payload() # из data_generator.py
     if not payload:
-        pytest.skip("Не удалось сгенерировать курьера")
+        pytest.skip("Не удалось сгенерировать данные для курьера")
     return payload
 
-# явная очистка курьера
+# фикстура полный цепочка генерит регистристр логин удаление
 @pytest.fixture
-def courier_cleaner(courier_for_registration_test):
+def registered_courier_full():
+    # Регистрация через клиент генератор  уже используется - get_courier_payload из data_generator.py
+    reg = CourierClient.register_new_courier_and_return_login_password()
+
+    if reg.get("status_code") != data.COURIER_CREATE_SUCCESS_STATUS:
+        pytest.skip("Не удалось зарегистрировать курьера")
+
+    # Логин для получения ID
+    login_resp = CourierClient.login(reg["payload"])
+    if login_resp.get("status_code") != data.COURIER_LOGIN_SUCCESS_STATUS:
+        pytest.skip("Не удалось залогиниться для получения ID")
     
-    courier_data = courier_for_registration_test
+    courier_id = login_resp["body"].get("id")
+    if not courier_id:
+        pytest.skip("В ответе логина не найден ID курьера")
 
-    yield  
-
-    login_payload = {
-        "login": courier_data["login"],
-        "password": courier_data["password"]
+    date = {
+        "id": courier_id,
+        "login": reg["payload"]["login"],
+        "password": reg["payload"]["password"],
+        "reg_payload": reg["payload"],
+        "reg_response": reg["body"],
+        "login_response": login_resp["body"],
     }
-    cid = CourierHelper.login(login_payload)
+    yield date
 
-    if cid is not None:
-        CourierHelper.delete(cid)
-
-
-# готовый курьер + удаление
+    delete_resp = CourierClient.delete(courier_id)
+    allure.attach(
+        f"Курьер успешно удалён, ID={courier_id}, статус={delete_resp['status_code']}",
+        name="Очистка",
+        attachment_type=allure.attachment_type.TEXT,
+    )
+    allure.attach(
+        json.dumps(delete_resp, indent=2, ensure_ascii=False),
+        name=f"Ответ DELETE при очистке (id={courier_id})",
+        attachment_type=allure.attachment_type.JSON,
+    )
+# на несколько заказов !!! потом еслти дойду
 @pytest.fixture
-def registered_courier():
-    data = CourierHelper.register_via_generator()
-    if not data:
-        pytest.skip("Не удалось получить данные курьера")
+def cleanup_order_by_track():
+    tracks = []
+    yield tracks.append
 
-    cid = CourierHelper.login({"login": data["login"], "password": data["password"]})
-    data["id"] = cid
-    yield data
-    CourierHelper.delete(data["id"])
-
-# отмена заказа по track
-@pytest.fixture
-def cleanup_order_helper():
-    def cancel_order(track):
-
-        success, status, body = HelperOrder.cancel_order_by_track(track)
-        return success, status, body
-
-    yield cancel_order
-
+    with allure.step("Cleanup: отмена всех заказов "):
+        results = []
+    for t in tracks:
+        response = OrderClient.cancel_order_by_track(t)
+        results.append({"track": t, "response": response})
+        
+        allure.attach(
+            json.dumps(results, indent=2, ensure_ascii=False),
+            name="Все ответы очистки (track + response)",
+            attachment_type=allure.attachment_type.JSON
+        )
