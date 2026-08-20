@@ -1,1 +1,0 @@
-https://qa-scooter.praktikum-services.ru/api/v1/courier/789491

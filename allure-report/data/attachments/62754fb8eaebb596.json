@@ -1,0 +1,26 @@
+{
+  "status_code": 200,
+  "body": {
+    "order": {
+      "id": 708565,
+      "firstName": "Иван",
+      "lastName": "Кузнецов",
+      "address": "Санкт-Петербург, Невский проспект, 1",
+      "metroStation": "1",
+      "phone": "+7 999 000 00 00",
+      "rentTime": 2,
+      "deliveryDate": "2020-06-07T00:00:00.000Z",
+      "track": 597937,
+      "color": [
+        "BLACK"
+      ],
+      "comment": "Оставить у консьержа",
+      "cancelled": false,
+      "finished": false,
+      "inDelivery": false,
+      "createdAt": "2026-08-20T14:04:04.061Z",
+      "updatedAt": "2026-08-20T14:04:04.061Z",
+      "status": 0
+    }
+  }
+}

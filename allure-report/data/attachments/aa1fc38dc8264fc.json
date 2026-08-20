@@ -1,0 +1,16 @@
+[
+  {
+    "track": 95730,
+    "response": {
+      "status_code": 200,
+      "body": {
+        "ok": true
+      },
+      "url": "https://qa-scooter.praktikum-services.ru/api/v1/orders/cancel",
+      "params": {
+        "track": 95730
+      },
+      "method": "PUT"
+    }
+  }
+]
