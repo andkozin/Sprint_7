@@ -17,8 +17,8 @@ env/
 helpers/__init__.py
 tests/__init__.py
 pytest.ini
-requirements.txt
-pages/locators.txt
+# requirements.txt
+
 
 # --- IDE (VS Code, PyCharm) ---
 .vscode/
@@ -35,7 +35,7 @@ coverage.xml
 # --- Allure (результаты и отчёт) ---
  # странно ро заданию внимательно
 allure-results/
-allure-report/
+
 help_allure.txt
 test_loc.py
 help.txt

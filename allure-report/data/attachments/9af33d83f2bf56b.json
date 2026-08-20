@@ -1,0 +1,7 @@
+{
+  "url": "https://qa-scooter.praktikum-services.ru/api/v1/courier/792765",
+  "status_code": 200,
+  "body": {
+    "ok": true
+  }
+}
