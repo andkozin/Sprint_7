@@ -1,16 +1,17 @@
 # tests/test_order_create.py
 import pytest
 import allure
+import json
 import data
-import data_order
+from api.order_client import OrderClient
 from helpers.helper_order import HelperOrder
-
+from data_order import BASE_ORDER_TEMPLATE
 
 class TestCreateOrder:
 
     @allure.feature("Orders API")
     @allure.story("Создание заказа")
-    @allure.title("Создание заказа: варианты цвета и наличие track (с очисткой стенда)")
+    @allure.title("Создание заказа: варианты цвета и наличие track ({scenario})")
     @pytest.mark.parametrize(
         "scenario,color_values,first_name,last_name",
         [
@@ -19,9 +20,9 @@ class TestCreateOrder:
             ("без_цвета", None, "Иван", "Кузнецов"),
         ],
         ids=[
-            "color=BLACK",
-            "color=[BLACK, GREY]",
-            "no_color",
+            "color=BLACK (Андрей Петров)",
+            "color=[BLACK,GREY] (Елена Смирнова)",
+            "no_color (Иван Кузнецов)",
         ],
     )
     def test_create_order_color_and_track(
@@ -30,39 +31,41 @@ class TestCreateOrder:
         color_values,
         first_name,
         last_name,
-        cleanup_order_helper,
+        cleanup_order_by_track,
     ):
-        payload = data_order.BASE_ORDER_PAYLOAD.copy()
-        payload["firstName"] = first_name
-        payload["lastName"] = last_name
+        # Подготовка через хелпер 
+        payload = HelperOrder.prepare_order_payload(
+            BASE_ORDER_TEMPLATE,
+            first_name=first_name,
+            last_name=last_name,
+            colors=color_values,
+        )
 
-        if color_values is not None:
-            payload["color"] = color_values
-
+        # апрос 
         with allure.step(f"Сценарий: {scenario}"):
-            # Параметры цвета
-            if color_values:
-                allure.attach(
-                    f"Цвета: {', '.join(color_values)}",
-                    "Параметры цвета",
-                    allure.attachment_type.TEXT,
-                )
-            else:
-                allure.attach(
-                    "Цвета не указаны",
-                    "Параметры цвета",
-                    allure.attachment_type.TEXT,
-                )
+            resp = OrderClient.create_order(payload)
+            status = resp["status_code"]
+            body = resp["body"]
+            url = resp["url"]
+            method = resp["method"]
 
+            allure.attach(
+                json.dumps({"method": method,"url": url,"payload": payload, "response": {"status": status, "body": body}}, ensure_ascii=False),
+                name=f"[{scenario}] req/resp",
+                attachment_type=allure.attachment_type.JSON,
+            )
 
-        success, status, body_dict, order_id, track = HelperOrder.create_order(payload)
+        # Проверки
+        with allure.step(f"Статус равен {data.ORDER_CREATE_SUCCESS_STATUS}"):
+            assert status == data.ORDER_CREATE_SUCCESS_STATUS
 
-        assert status == data.ORDER_CREATE_SUCCESS_STATUS, (
-            f"[{scenario}] Ожидался статус {data.ORDER_CREATE_SUCCESS_STATUS}, получен {status}"
-        )
-        assert track is not None, (
-            f"[{scenario}] В ответе отсутствует поле '{data.EXPECTED_TRACK_FIELD}'"
-        )
+        with allure.step("Поле 'track' присутствует и является числом"):
+            track = body.get(data.EXPECTED_TRACK_FIELD)
+            assert track is not None, f"Отсутствует поле '{data.EXPECTED_TRACK_FIELD}'"
+            assert isinstance(track, int), f"'track' должен быть числом, получен {type(track)}"
 
-        with allure.step("Очистка стенда: отмена заказа по track"):
-            cleanup_order_helper(track)
+        with allure.step(f"Регистрация track={track} для очистки стенда"):
+            # техническа чистка
+            cleanup_order_by_track(track)
+        
+ 
